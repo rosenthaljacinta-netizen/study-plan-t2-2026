@@ -304,6 +304,83 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 /* CONFETTI */
 #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
 
+/* ===== DARK MODE ===== */
+body.dark { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --acc-light:#1e3658; --acc-dark:#93c5fd; --law-light:#2d1f4e; --law-dark:#c4b5fd; }
+body.dark .hdr { background:#1e293b; border-color:#334155; }
+body.dark .tabs { background:#1e293b; border-color:#334155; }
+body.dark .tab.active { background: transparent; }
+body.dark .wc, body.dark .prog-wrap, body.dark .sched-card, body.dark .ct-card,
+body.dark .chart-box, body.dark .grade-section, body.dark .fc-stats,
+body.dark .modal, body.dark .cw-box { background:#1e293b; border-color:#334155; }
+body.dark .wc-body, body.dark .ts { background:#0f172a; }
+body.dark .ts { background:#162032; }
+body.dark .ct-day { background:#162032; border-color:#334155; }
+body.dark .prog-track { background:#334155; }
+body.dark .kt-chip { background:#334155; color:#cbd5e1; }
+body.dark .kt-chip:hover { background:var(--acc-light); }
+body.dark .ab { background:#1c1a10; border-color:#92400e; }
+body.dark .grade-inp { background:#0f172a; border-color:#334155; color:#f1f5f9; }
+body.dark .grade-inp:focus { background:#1e293b; }
+body.dark .dl-card, body.dark .dl-wt { background:#1e293b; }
+body.dark .dl-wt { background:#334155; }
+body.dark .atbl th { border-color:#334155; }
+body.dark .atbl td { border-color:#334155; }
+body.dark .day-row { border-color:#334155; }
+body.dark .cl li { border-color:#1e293b; }
+body.dark .card-front { background:#1e293b; border-color:#334155; }
+body.dark .card-back { background:#162032; border-color:#334155; }
+body.dark .fc-filt { background:#1e293b; border-color:#334155; }
+body.dark .tph:not(.active) { background:#334155; }
+body.dark .tbtn.reset { background:#334155; color:#f1f5f9; }
+body.dark .proj-box { background:#0d2818; border-color:#166534; }
+body.dark .quick-note { background:#0f172a; border-color:#334155; color:#cbd5e1; }
+body.dark .quick-note:focus { border-color:var(--acc); }
+body.dark .motiv-banner { background:linear-gradient(135deg,#1e3658,#2d1f4e); }
+body.dark .tl-wrap { background:#1e293b; border-color:#334155; }
+body.dark .tl-week { background:#334155; }
+body.dark .tl-week.tl-now { background:var(--acc); }
+
+/* DARK MODE TOGGLE */
+.dark-toggle { margin-left:auto; background:none; border:1.5px solid var(--border); border-radius:20px; padding:5px 12px; font-size:13px; cursor:pointer; color:var(--muted); transition:all 0.15s; display:flex; align-items:center; gap:5px; white-space:nowrap; }
+.dark-toggle:hover { border-color:var(--acc); color:var(--acc); }
+
+/* MOTIVATIONAL BANNER */
+.motiv-banner { background:linear-gradient(135deg,#dbeafe,#ede9fe); border-radius:var(--r); padding:14px 18px; margin-bottom:20px; display:flex; align-items:center; gap:12px; }
+.motiv-emoji { font-size:24px; flex-shrink:0; }
+.motiv-text h3 { font-size:14px; font-weight:800; color:var(--text); }
+.motiv-text p { font-size:12px; color:var(--muted); margin-top:2px; }
+
+/* SEMESTER TIMELINE */
+.tl-wrap { background:white; border:1px solid var(--border); border-radius:var(--r); padding:14px 16px; margin-bottom:20px; overflow-x:auto; }
+.tl-label { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:10px; }
+.tl-track { position:relative; height:36px; display:flex; gap:3px; align-items:center; min-width:600px; }
+.tl-week { flex:1; height:12px; border-radius:4px; background:#e2e8f0; position:relative; transition:all 0.2s; cursor:default; }
+.tl-week.tl-done { background:#bbf7d0; }
+.tl-week.tl-now { background:var(--acc); box-shadow:0 0 0 3px rgba(37,99,235,0.2); }
+.tl-week.tl-break { background:#f1f5f9; opacity:0.5; }
+.tl-week.tl-future { background:#e2e8f0; }
+.tl-dot { position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:10px; height:10px; border-radius:50%; border:2px solid white; z-index:2; }
+.tl-dot.acc { background:var(--acc); }
+.tl-dot.law { background:var(--law); }
+.tl-dot.both { background:linear-gradient(135deg,var(--acc),var(--law)); }
+.tl-wlabel { font-size:9px; color:var(--muted); font-weight:700; text-align:center; margin-top:4px; }
+.tl-weeks { display:flex; gap:3px; min-width:600px; }
+.tl-wl { flex:1; text-align:center; font-size:9px; color:var(--muted); font-weight:600; margin-top:4px; }
+
+/* QUICK NOTES */
+.quick-note-wrap { margin-top:14px; border-top:1px solid var(--border); padding-top:12px; }
+.quick-note-lbl { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px; }
+.quick-note { width:100%; min-height:64px; padding:9px 11px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit; color:var(--text); background:#f8fafc; resize:vertical; transition:border-color 0.15s; line-height:1.5; }
+.quick-note:focus { outline:none; border-color:var(--acc); background:white; }
+
+/* TAB FADE */
+.pane { opacity:0; transition:opacity 0.18s ease; }
+.pane.active { opacity:1; }
+
+/* ANIMATED COUNTERS */
+@keyframes countUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+.dl-count { animation:countUp 0.3s ease both; }
+
 @media (max-width: 600px) {
   .pane { padding: 14px 14px 80px; }
   .hdr-text h1 { font-size: 15px; }
@@ -326,6 +403,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
   <div class="hdr-streak">
     <div class="streak-pill" id="streak-pill">🔥 <span id="streak-n">0</span> day streak</div>
   </div>
+  <button class="dark-toggle" onclick="toggleDark()" id="dark-btn">🌙 Dark</button>
 </div>
 
 <div class="tabs">
@@ -339,7 +417,19 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 
 <!-- DASHBOARD -->
 <div id="pane-dash" class="pane active">
-  <div class="sh" style="margin-top:16px">⏰ Upcoming Deadlines</div>
+  <div class="motiv-banner" id="motiv-banner">
+    <div class="motiv-emoji" id="motiv-emoji">📚</div>
+    <div class="motiv-text"><h3 id="motiv-h">Loading…</h3><p id="motiv-p"></p></div>
+  </div>
+
+  <div class="sh" style="margin-top:4px">📅 Semester Timeline</div>
+  <div class="tl-wrap">
+    <div class="tl-label">T2 2026 · Weeks 1–12 + Final</div>
+    <div class="tl-track" id="tl-track"></div>
+    <div class="tl-weeks" id="tl-weeks"></div>
+  </div>
+
+  <div class="sh">⏰ Upcoming Deadlines</div>
   <div class="dl-grid" id="dl-grid"></div>
 
   <div class="sh">📊 Progress</div>
@@ -1042,9 +1132,11 @@ function renderWeek(w,isLaw){
   const clHtml=items.length?`<div class="cl-section"><div class="cl-lbl">Activities &amp; Readings</div><ul class="cl">${ckRows}</ul></div>`:'';
   const ktHtml=w.keyTerms&&w.keyTerms.length?`<div class="kt-wrap"><div class="kt-lbl">Key Terms &amp; Concepts</div><div class="kt-chips">${w.keyTerms.map(t=>`<span class="kt-chip" title="Add to flashcard session">${t}</span>`).join('')}</div></div>`:'';
   const abHtml=w.assessment?`<div class="ab"><h5>${w.assessment.label} · ${w.assessment.wt}</h5><p>📅 Due: ${w.assessment.due}</p><p style="margin-top:4px">${w.assessment.note}</p></div>`:'';
+  const savedNote=ls('note_'+w.id)||'';
+  const noteHtml=`<div class="quick-note-wrap"><div class="quick-note-lbl">📝 My Notes</div><textarea class="quick-note" placeholder="Add your notes, key points, or reminders for this week…" data-wid="${w.id}" onblur="saveNote(this)">${savedNote}</textarea></div>`;
   const bodyContent=isBreak
-    ?`<p style="font-size:13px;color:var(--muted);font-style:italic;margin-bottom:12px">${w.summary}</p>${abHtml}`
-    :`<div class="ts ${sdClass}"><h4>Topic Summary</h4><p>${w.summary}</p></div>${ktHtml}${clHtml}${abHtml}<a href="${w.sdUrl}" target="_blank" class="sd-link ${sdClass}">🔗 Open in StudyDesk</a>`;
+    ?`<p style="font-size:13px;color:var(--muted);font-style:italic;margin-bottom:12px">${w.summary}</p>${abHtml}${noteHtml}`
+    :`<div class="ts ${sdClass}"><h4>Topic Summary</h4><p>${w.summary}</p></div>${ktHtml}${clHtml}${abHtml}<a href="${w.sdUrl}" target="_blank" class="sd-link ${sdClass}">🔗 Open in StudyDesk</a>${noteHtml}`;
   const flags=[];
   if(isCW)flags.push(`<span class="tag tag-now">▶ NOW</span>`);
   if(w.assessment)flags.push(`<span class="tag ${isLaw?'tag-assess-law':'tag-assess-acc'}">📋 Assessment</span>`);
@@ -1143,9 +1235,91 @@ document.addEventListener('change',e=>{
 // Close modal on background click
 document.getElementById('timer-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeTimer();});
 
+// ===== DARK MODE =====
+function toggleDark(){
+  const on=document.body.classList.toggle('dark');
+  lsSet('dark_mode',on?'1':'0');
+  document.getElementById('dark-btn').textContent=on?'☀️ Light':'🌙 Dark';
+}
+function loadDark(){
+  if(ls('dark_mode')==='1'){
+    document.body.classList.add('dark');
+    document.getElementById('dark-btn').textContent='☀️ Light';
+  }
+}
+
+// ===== QUICK NOTES =====
+function saveNote(el){lsSet('note_'+el.dataset.wid,el.value);}
+
+// ===== MOTIVATIONAL BANNER =====
+function renderMotiv(){
+  const upcoming=ASSESSMENTS.filter(a=>daysUntil(a.due)>=0).sort((a,b)=>daysUntil(a.due)-daysUntil(b.due));
+  const el_h=document.getElementById('motiv-h');
+  const el_p=document.getElementById('motiv-p');
+  const el_e=document.getElementById('motiv-emoji');
+  const banner=document.getElementById('motiv-banner');
+  if(!upcoming.length){
+    el_e.textContent='🎉'; el_h.textContent='Semester complete!';
+    el_p.textContent='All done — great work this trimester.'; return;
+  }
+  const next=upcoming[0]; const d=daysUntil(next.due);
+  if(d===0){
+    el_e.textContent='🔴'; el_h.textContent=`${next.label} is due TODAY`;
+    el_p.textContent='Final push — submit before 11:59pm AEST!';
+    banner.style.background='linear-gradient(135deg,#fee2e2,#fecaca)';
+  } else if(d<=3){
+    el_e.textContent='⚡'; el_h.textContent=`${d} day${d>1?'s':''} until ${next.subj} ${next.label}`;
+    el_p.textContent='Getting close — prioritise this now.';
+    banner.style.background='linear-gradient(135deg,#fef3c7,#fde68a)';
+  } else if(d<=14){
+    el_e.textContent='📋'; el_h.textContent=`${d} days until ${next.subj} ${next.label}`;
+    el_p.textContent='On your radar — make sure you\'ve started.';
+  } else {
+    el_e.textContent='✨'; el_h.textContent=`Next up: ${next.subj} ${next.label} in ${d} days`;
+    el_p.textContent='You\'re ahead of the curve — keep that momentum going!';
+  }
+}
+
+// ===== SEMESTER TIMELINE =====
+function renderTimeline(){
+  const track=document.getElementById('tl-track');
+  const lbls=document.getElementById('tl-weeks');
+  if(!track||!lbls)return;
+  const weeks=[...WEEK_DATES];
+  const todayT=TODAY.getTime();
+  // Assessment days per week index
+  const asmtByWeek={};
+  ASSESSMENTS.forEach(a=>{
+    const due=new Date(a.due); due.setHours(0,0,0,0);
+    weeks.forEach((wd,i)=>{
+      const s=new Date(wd.s).getTime(), e=new Date(wd.e).getTime()+86400000;
+      if(due.getTime()>=s&&due.getTime()<e){
+        if(!asmtByWeek[i])asmtByWeek[i]=[];
+        asmtByWeek[i].push(a);
+      }
+    });
+  });
+  track.innerHTML=weeks.map((wd,i)=>{
+    const s=new Date(wd.s).getTime(), e=new Date(wd.e).getTime()+86400000;
+    const isCurrent=todayT>=s&&todayT<e;
+    const isDone=e<=todayT;
+    const isBreakWk=wd.w===7||wd.w===8;
+    let cls=isBreakWk?'tl-break':isCurrent?'tl-now':isDone?'tl-done':'tl-future';
+    const dots=asmtByWeek[i]||[];
+    const accDot=dots.some(a=>a.cls==='acc');
+    const lawDot=dots.some(a=>a.cls==='law');
+    const dotHtml=dots.length?`<div class="tl-dot ${accDot&&lawDot?'both':accDot?'acc':'law'}" title="${dots.map(a=>a.label).join(', ')}"></div>`:'';
+    return`<div class="tl-week ${cls}" title="Week ${wd.w}: ${new Date(wd.s).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}">${dotHtml}</div>`;
+  }).join('');
+  lbls.innerHTML=weeks.map(wd=>`<div class="tl-wl">${wd.w}</div>`).join('');
+}
+
 // ===== INIT =====
 document.getElementById('hdr-sub').textContent='Term 2 2026 · '+TODAY.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+loadDark();
 loadStreak();
+renderMotiv();
+renderTimeline();
 renderDeadlines();
 renderTable();
 renderCurrentWeek();
