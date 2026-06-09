@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jacinta's Study Plan — T2 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root {
+  --acc: #2563eb; --acc-light: #dbeafe; --acc-dark: #1d4ed8;
+  --law: #7c3aed; --law-light: #ede9fe; --law-dark: #6d28d9;
+  --pink: #db2777; --red: #dc2626; --orange: #ea580c; --green: #16a34a;
+  --bg: #f1f5f9; --card: #ffffff; --border: #e2e8f0;
+  --text: #0f172a; --muted: #64748b; --r: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+
+/* HEADER */
+.hdr { background: #fff; color: #0f172a; padding: 20px 28px 16px; border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 4px rgba(0,0,0,0.04); display: flex; align-items: center; gap: 14px; }
+.hdr-icon { font-size: 28px; flex-shrink: 0; }
+.hdr-text h1 { font-size: 18px; font-weight: 900; letter-spacing: -0.3px; }
+.hdr-text h1 em { font-style: normal; color: var(--pink); }
+.hdr-text p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.hdr-streak { margin-left: auto; text-align: center; flex-shrink: 0; }
+.streak-pill { background: linear-gradient(135deg,#db2777,#f97316); color: white; border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+
+/* TABS */
+.tabs { display: flex; background: white; border-bottom: 2px solid var(--border); padding: 0 20px; position: sticky; top: 0; z-index: 200; box-shadow: 0 2px 6px rgba(0,0,0,0.06); gap: 2px; overflow-x: auto; }
+.tab { padding: 11px 14px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.15s; white-space: nowrap; user-select: none; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--acc); border-bottom-color: var(--acc); }
+.tab.active.tlaw { color: var(--law); border-bottom-color: var(--law); }
+.tab.active.tsched { color: #0891b2; border-bottom-color: #0891b2; }
+.tab.active.tflash { color: var(--pink); border-bottom-color: var(--pink); }
+.tab.active.tgrades { color: var(--green); border-bottom-color: var(--green); }
+
+/* CONTENT */
+.pane { display: none; padding: 20px 24px 80px; max-width: 900px; }
+.pane.active { display: block; }
+
+/* DEADLINE LIST */
+.dl-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
+.dl-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; display: flex; align-items: center; gap: 12px; transition: box-shadow 0.15s, transform 0.15s; cursor: default; }
+.dl-card:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.08); transform: translateY(-1px); }
+.dl-card.done { opacity: 0.4; }
+.dl-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.dl-card.urg .dl-dot { background: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,0.15); }
+.dl-card.soon .dl-dot { background: var(--orange); }
+.dl-card.later .dl-dot { background: #3b82f6; }
+.dl-card.done .dl-dot { background: #94a3b8; }
+.dl-info { flex: 1; min-width: 0; }
+.dl-stag { font-size: 10px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 2px; }
+.dl-card.acc .dl-stag { color: var(--acc); }
+.dl-card.law .dl-stag { color: var(--law); }
+.dl-title { font-weight: 700; font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-due { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.dl-right { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.dl-wt { font-size: 10px; background: #f1f5f9; border-radius: 20px; padding: 2px 8px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.dl-countdown { text-align: right; min-width: 52px; }
+.dl-count { font-size: 20px; font-weight: 900; line-height: 1; }
+.dl-card.urg .dl-count { color: var(--red); }
+.dl-card.soon .dl-count { color: var(--orange); }
+.dl-card.later .dl-count { color: #3b82f6; }
+.dl-card.done .dl-count { color: #94a3b8; }
+.dl-unit { font-size: 9px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* SECTION HEADS */
+.sh { font-size: 15px; font-weight: 800; margin: 20px 0 12px; display: flex; align-items: center; gap: 8px; }
+
+/* PROGRESS */
+.prog-wrap { background: white; border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; margin-bottom: 18px; }
+.prog-row { margin-bottom: 10px; }
+.prog-row:last-child { margin-bottom: 0; }
+.prog-lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+.prog-track { background: #e2e8f0; border-radius: 6px; height: 9px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 6px; transition: width 0.6s ease; }
+.prog-fill.acc { background: var(--acc); }
+.prog-fill.law { background: var(--law); }
+
+/* CHART GRID */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.chart-box { background: white; border: 1px solid var(--border); border-radius: var(--r); padding: 16px; text-align: center; }
+.chart-box canvas { max-width: 120px; margin: 0 auto 8px; display: block; }
+.chart-box-lbl { font-size: 12px; font-weight: 700; }
+
+/* ASSESSMENT TABLE */
+.atbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.atbl th { text-align: left; padding: 7px 10px; color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border); }
+.atbl td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+.atbl tr:last-child td { border-bottom: none; }
+
+/* CURRENT WEEK BOX */
+.cw-box { background: white; border: 2px solid #3b82f6; border-radius: var(--r); padding: 16px 18px; box-shadow: 0 0 0 4px rgba(59,130,246,0.1); }
+.cw-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.cw-row:last-child { margin-bottom: 0; }
+.cw-subj { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+.cw-row.acc-r .cw-subj { color: var(--acc); }
+.cw-row.law-r .cw-subj { color: var(--law); }
+.cw-topic { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+.cw-detail { font-size: 12px; color: var(--muted); }
+
+/* WEEK CARDS */
+.wc { background: white; border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 9px; overflow: hidden; transition: box-shadow 0.15s; }
+.wc:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+.wc.cw { border: 2px solid #3b82f6; }
+.wc-hdr { display: flex; align-items: center; gap: 10px; padding: 13px 15px; cursor: pointer; user-select: none; }
+.wc-num { font-size: 10px; font-weight: 800; text-transform: uppercase; text-align: center; padding: 5px 7px; border-radius: 7px; flex-shrink: 0; width: 54px; line-height: 1.3; }
+.acc-theme .wc-num { background: var(--acc-light); color: var(--acc-dark); }
+.law-theme .wc-num { background: var(--law-light); color: var(--law-dark); }
+.wc-meta { flex: 1; min-width: 0; }
+.wc-topic { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-dates { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.wc-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+.tag-assess-acc { background: #fef9c3; color: #854d0e; }
+.tag-assess-law { background: #fce7f3; color: #9d174d; }
+.tag-break { background: #f1f5f9; color: var(--muted); }
+.tag-now { background: #3b82f6; color: white; }
+.chevron { color: var(--muted); font-size: 14px; transition: transform 0.2s; flex-shrink: 0; }
+.wc.open .chevron { transform: rotate(180deg); }
+.pring { position: relative; width: 34px; height: 34px; flex-shrink: 0; }
+.pring svg { transform: rotate(-90deg); display: block; }
+.pring-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; }
+.wc-body { display: none; border-top: 1px solid var(--border); padding: 16px; }
+.wc.open .wc-body { display: block; }
+.ts { background: #f8fafc; border-radius: 8px; padding: 13px 15px; margin-bottom: 14px; border-left: 3px solid; }
+.ts.acc { border-left-color: var(--acc); }
+.ts.law { border-left-color: var(--law); }
+.ts h4 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; color: var(--muted); }
+.ts p { font-size: 13px; color: #334155; line-height: 1.65; }
+.kt-wrap { margin: 10px 0 14px; }
+.kt-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+.kt-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.kt-chip { font-size: 11px; padding: 3px 9px; background: #f1f5f9; border-radius: 20px; color: #374151; font-weight: 500; cursor: pointer; transition: background 0.12s; }
+.kt-chip:hover { background: var(--acc-light); color: var(--acc-dark); }
+.cl-section { margin-bottom: 12px; }
+.cl-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 5px; }
+.cl { list-style: none; }
+.cl li { display: flex; align-items: flex-start; gap: 9px; padding: 5px 0; border-bottom: 1px solid #f8fafc; }
+.cl li:last-child { border-bottom: none; }
+.cl input[type=checkbox] { width: 15px; height: 15px; margin-top: 2px; cursor: pointer; flex-shrink: 0; }
+.cl input.acc-chk { accent-color: var(--acc); }
+.cl input.law-chk { accent-color: var(--law); }
+.cl label { cursor: pointer; font-size: 13px; flex: 1; line-height: 1.4; }
+.cl li.ckd label { text-decoration: line-through; color: var(--muted); }
+.ab { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 12px 14px; margin-top: 12px; }
+.ab h5 { font-size: 13px; font-weight: 800; color: #92400e; margin-bottom: 3px; }
+.ab p { font-size: 12px; color: #78350f; margin-top: 3px; }
+.sd-link { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; text-decoration: none; padding: 5px 10px; border-radius: 7px; font-weight: 600; margin-top: 12px; }
+.sd-link.acc { color: var(--acc); background: var(--acc-light); }
+.sd-link.law { color: var(--law); background: var(--law-light); }
+
+/* SCHEDULE */
+.sched-card { background: white; border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; margin-bottom: 14px; }
+.sched-card h3 { font-size: 14px; font-weight: 800; margin-bottom: 12px; }
+.day-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f8fafc; }
+.day-row:last-child { border-bottom: none; }
+.day-nm { width: 80px; font-weight: 700; font-size: 12px; flex-shrink: 0; padding-top: 3px; }
+.day-slots { display: flex; flex-wrap: wrap; gap: 5px; }
+.slot { font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
+.slot.acc { background: var(--acc-light); color: var(--acc-dark); }
+.slot.law { background: var(--law-light); color: var(--law-dark); }
+.slot.brk { background: #f1f5f9; color: var(--muted); }
+.slot.exam { background: #fef3c7; color: #92400e; }
+.ct-card { background: white; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 14px; }
+.ct-row { display: flex; align-items: stretch; border-bottom: 1px solid #f1f5f9; }
+.ct-row:last-child { border-bottom: none; }
+.ct-day { width: 90px; flex-shrink: 0; padding: 12px 14px; font-weight: 800; font-size: 12px; display: flex; align-items: center; background: #f8fafc; border-right: 1px solid #e2e8f0; }
+.ct-content { flex: 1; padding: 10px 14px; }
+.ct-class { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f8fafc; }
+.ct-class:last-child { border-bottom: none; }
+.ct-time { font-size: 12px; font-weight: 800; white-space: nowrap; padding-top: 1px; min-width: 120px; }
+.ct-time.acc { color: var(--acc); }
+.ct-time.law { color: var(--law); }
+.ct-time.opt { color: #0891b2; }
+.ct-info { flex: 1; }
+.ct-title { font-size: 13px; font-weight: 700; }
+.ct-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.ct-badge { font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 700; white-space: nowrap; margin-top: 3px; display: inline-block; }
+.ct-badge.live { background: #dcfce7; color: #15803d; }
+.ct-badge.opt { background: #e0f2fe; color: #0369a1; }
+.ct-join { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 7px; text-decoration: none; margin-top: 6px; }
+.ct-join.acc { background: var(--acc-light); color: var(--acc-dark); }
+.ct-join.law { background: #e0f2fe; color: #0369a1; }
+.tip-list { list-style: none; padding: 0; }
+.tip-list li { font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--border); display: flex; gap: 8px; }
+.tip-list li:last-child { border-bottom: none; }
+.tip-list li::before { content: "→"; color: var(--muted); flex-shrink: 0; }
+
+/* ===== FLASHCARDS ===== */
+.fc-top { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.fc-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.fc-filt { padding: 5px 14px; border-radius: 20px; border: 2px solid var(--border); font-size: 12px; font-weight: 700; cursor: pointer; background: white; color: var(--muted); transition: all 0.12s; }
+.fc-filt.active { border-color: var(--pink); color: var(--pink); background: #fdf2f8; }
+.fc-stats { display: flex; gap: 16px; background: white; border: 1px solid var(--border); border-radius: var(--r); padding: 14px 18px; margin-bottom: 16px; flex-wrap: wrap; }
+.fc-stat { text-align: center; flex: 1; min-width: 60px; }
+.fc-stat-n { font-size: 24px; font-weight: 900; line-height: 1; }
+.fc-stat-n.pink { color: var(--pink); }
+.fc-stat-n.green { color: var(--green); }
+.fc-stat-n.blue { color: var(--acc); }
+.fc-stat-l { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 3px; }
+
+.card-scene { perspective: 900px; width: 100%; height: 230px; margin-bottom: 14px; cursor: pointer; }
+.card-3d { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4,0,0.2,1); }
+.card-3d.flipped { transform: rotateY(180deg); }
+.card-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+.card-front { background: white; border: 2px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.card-front.acc-fc { border-color: var(--acc); }
+.card-front.law-fc { border-color: var(--law); }
+.card-back { background: #f8fafc; border: 2px solid var(--border); transform: rotateY(180deg); }
+.card-subject { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 12px; }
+.card-subject.acc { color: var(--acc); }
+.card-subject.law { color: var(--law); }
+.card-term { font-size: 22px; font-weight: 900; line-height: 1.3; color: var(--text); }
+.card-hint { font-size: 11px; color: var(--muted); margin-top: 10px; }
+.card-topic-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+.card-topic-name { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 8px; line-height: 1.3; }
+.card-context { font-size: 12px; color: #475569; line-height: 1.6; max-width: 380px; }
+.card-flip-hint { position: absolute; bottom: 14px; font-size: 10px; color: var(--muted); }
+
+.fc-rate-btns { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 7px; margin-bottom: 18px; }
+.fcb { padding: 10px 6px; border-radius: 9px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.12s; text-align: center; }
+.fcb.again { background: #fee2e2; color: #dc2626; }
+.fcb.hard { background: #fef3c7; color: #d97706; }
+.fcb.good { background: #dcfce7; color: #16a34a; }
+.fcb.easy { background: #dbeafe; color: #2563eb; }
+.fcb:hover { filter: brightness(0.9); transform: translateY(-1px); }
+.fc-rate-lbl { font-size: 9px; display: block; margin-top: 2px; font-weight: 600; }
+
+.fc-done { background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 16px; padding: 40px 24px; text-align: center; }
+.fc-done h3 { font-size: 22px; font-weight: 900; color: #15803d; margin-bottom: 8px; }
+.fc-done p { font-size: 14px; color: #166534; }
+.fc-done button { margin-top: 16px; padding: 10px 24px; background: #16a34a; color: white; border: none; border-radius: 9px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+/* ===== GRADE TRACKER ===== */
+.gpa-box { background: linear-gradient(135deg,#1e40af,#7c3aed); color: white; border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; }
+.gpa-main { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.gpa-num { font-size: 52px; font-weight: 900; line-height: 1; letter-spacing: -2px; }
+.gpa-right { }
+.gpa-grade-lbl { font-size: 22px; font-weight: 900; opacity: 0.9; }
+.gpa-desc { font-size: 13px; opacity: 0.75; margin-top: 2px; }
+.gpa-sub { font-size: 12px; opacity: 0.65; margin-top: 8px; }
+.grade-scale { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 12px; }
+.gs-item { padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; background: rgba(255,255,255,0.15); }
+.gs-item.active { background: white; color: #1e40af; }
+
+.grade-section { background: white; border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; margin-bottom: 14px; }
+.grade-section h3 { font-size: 14px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.grade-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f8fafc; flex-wrap: wrap; }
+.grade-row:last-child { border-bottom: none; }
+.grade-info { flex: 1; min-width: 160px; }
+.grade-name { font-size: 13px; font-weight: 700; }
+.grade-wt-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+.grade-input-wrap { display: flex; align-items: center; gap: 6px; }
+.grade-inp { width: 68px; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-weight: 700; text-align: center; transition: border-color 0.15s; background: #f8fafc; }
+.grade-inp:focus { outline: none; border-color: var(--acc); background: white; }
+.grade-inp.law-inp:focus { border-color: var(--law); }
+.grade-out-of { font-size: 11px; color: var(--muted); }
+.grade-contrib { font-size: 11px; color: var(--green); font-weight: 700; min-width: 60px; text-align: right; }
+
+.proj-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--r); padding: 14px 16px; margin-top: 14px; }
+.proj-box h4 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #15803d; margin-bottom: 10px; }
+.proj-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+.proj-row strong { font-weight: 800; }
+
+/* ===== FOCUS TIMER MODAL ===== */
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-bg.open { opacity: 1; pointer-events: all; }
+.modal { background: white; border-radius: 20px; padding: 28px 28px 24px; width: 340px; max-width: 92vw; box-shadow: 0 24px 60px rgba(0,0,0,0.2); transform: scale(0.94); transition: transform 0.2s; }
+.modal-bg.open .modal { transform: scale(1); }
+.modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.modal-title { font-size: 16px; font-weight: 900; }
+.modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); padding: 0 4px; }
+.modal-sub { font-size: 11px; color: var(--muted); margin-bottom: 20px; }
+
+.timer-phases { display: flex; gap: 6px; margin-bottom: 20px; }
+.tph { flex: 1; padding: 6px 4px; border-radius: 8px; border: none; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.12s; background: #f1f5f9; color: var(--muted); }
+.tph.active { background: var(--pink); color: white; }
+
+.timer-face { text-align: center; margin-bottom: 20px; }
+.timer-time { font-size: 64px; font-weight: 900; letter-spacing: -3px; font-variant-numeric: tabular-nums; line-height: 1; color: var(--text); }
+.timer-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+.timer-pomo { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+.timer-btns { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; }
+.tbtn { padding: 11px 28px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.12s; }
+.tbtn.start { background: var(--pink); color: white; box-shadow: 0 4px 12px rgba(219,39,119,0.3); }
+.tbtn.start:hover { background: #be185d; }
+.tbtn.start.running { background: #f97316; box-shadow: 0 4px 12px rgba(249,115,22,0.3); }
+.tbtn.reset { background: #f1f5f9; color: var(--text); }
+.tbtn.reset:hover { background: #e2e8f0; }
+
+.timer-log { border-top: 1px solid var(--border); padding-top: 14px; }
+.tlog-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+.tlog-item { font-size: 12px; padding: 3px 0; color: var(--text); display: flex; justify-content: space-between; }
+.tlog-item span { color: var(--muted); }
+
+/* FLOATING BUTTON */
+.float-btn { position: fixed; bottom: 24px; right: 24px; z-index: 900; }
+.float-btn button { width: 54px; height: 54px; border-radius: 50%; border: none; background: var(--pink); color: white; font-size: 22px; cursor: pointer; box-shadow: 0 4px 20px rgba(219,39,119,0.4); transition: transform 0.15s, box-shadow 0.15s; }
+.float-btn button:hover { transform: scale(1.1); box-shadow: 0 6px 24px rgba(219,39,119,0.5); }
+
+/* CONFETTI */
+#confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+
+@media (max-width: 600px) {
+  .pane { padding: 14px 14px 80px; }
+  .hdr-text h1 { font-size: 15px; }
+  .gpa-num { font-size: 36px; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .fc-rate-btns { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="hdr">
+  <div class="hdr-icon">📚</div>
+  <div class="hdr-text">
+    <h1>Jacinta's Study Plan — <em>T2 2026</em></h1>
+    <p id="hdr-sub">Loading…</p>
+  </div>
+  <div class="hdr-streak">
+    <div class="streak-pill" id="streak-pill">🔥 <span id="streak-n">0</span> day streak</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('dash')">🏠 Dashboard</div>
+  <div class="tab" onclick="switchTab('acc')">📊 ACC2201</div>
+  <div class="tab tlaw" onclick="switchTab('law')">⚖️ LAW2500</div>
+  <div class="tab tsched" onclick="switchTab('sched')">🗓 Schedule</div>
+  <div class="tab tflash" onclick="switchTab('flash')">🃏 Flashcards</div>
+  <div class="tab tgrades" onclick="switchTab('grades')">📈 Grades</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="pane-dash" class="pane active">
+  <div class="sh" style="margin-top:16px">⏰ Upcoming Deadlines</div>
+  <div class="dl-grid" id="dl-grid"></div>
+
+  <div class="sh">📊 Progress</div>
+  <div class="chart-grid">
+    <div class="chart-box">
+      <canvas id="chart-acc" width="120" height="120"></canvas>
+      <div class="chart-box-lbl" style="color:var(--acc)">ACC2201</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px" id="chart-acc-lbl">0%</div>
+    </div>
+    <div class="chart-box">
+      <canvas id="chart-law" width="120" height="120"></canvas>
+      <div class="chart-box-lbl" style="color:var(--law)">LAW2500</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px" id="chart-law-lbl">0%</div>
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-row">
+      <div class="prog-lbl"><span style="color:var(--acc);font-weight:700">ACC2201</span><span id="acc-pct">0%</span></div>
+      <div class="prog-track"><div class="prog-fill acc" id="acc-bar" style="width:0%"></div></div>
+    </div>
+    <div class="prog-row" style="margin-top:12px">
+      <div class="prog-lbl"><span style="color:var(--law);font-weight:700">LAW2500</span><span id="law-pct">0%</span></div>
+      <div class="prog-track"><div class="prog-fill law" id="law-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="sh">📋 Assessment Overview</div>
+  <div class="prog-wrap" style="padding:0;overflow:hidden">
+    <table class="atbl"><thead><tr><th>Subject</th><th>Assessment</th><th>Due</th><th>Weight</th><th>Status</th></tr></thead>
+    <tbody id="atbl-body"></tbody></table>
+  </div>
+
+  <div class="sh">📅 This Week</div>
+  <div id="cw-area"></div>
+</div>
+
+<!-- ACC2201 -->
+<div id="pane-acc" class="pane">
+  <div style="margin:12px 0 20px">
+    <div style="font-size:18px;font-weight:900;color:var(--acc)">ACC2201 — Financial Reporting &amp; Analysis A</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:3px">12 weeks · 3 assessments · Hoggett et al. (Wiley)</div>
+  </div>
+  <div id="acc-weeks"></div>
+</div>
+
+<!-- LAW2500 -->
+<div id="pane-law" class="pane">
+  <div style="margin:12px 0 20px">
+    <div style="font-size:18px;font-weight:900;color:var(--law)">LAW2500 — Commercial Property Law</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:3px">12 weeks · 4 assessments · Australian Commercial Law (34th ed)</div>
+  </div>
+  <div id="law-weeks"></div>
+</div>
+
+<!-- SCHEDULE -->
+<div id="pane-sched" class="pane">
+  <div class="sh" style="margin-top:16px">📡 Live Class Schedule</div>
+  <div class="ct-card">
+    <div class="ct-row"><div class="ct-day">Monday</div><div class="ct-content" style="display:flex;align-items:center;padding:14px"><span style="font-size:13px;color:var(--muted);font-style:italic">No classes</span></div></div>
+    <div class="ct-row"><div class="ct-day">Tuesday</div><div class="ct-content"><div class="ct-class"><div class="ct-time opt">9:00 – 10:00 am</div><div class="ct-info"><div class="ct-title">Weekly Drop-in Consultation</div><div class="ct-sub">Both subjects · via Microsoft Teams</div><span class="ct-badge opt">Optional</span><br><a href="https://teams.microsoft.com/meet/46733521185017?p=jdMXuFclz5fcVkebVG" target="_blank" class="ct-join law">🔗 Join Teams →</a></div></div></div></div>
+    <div class="ct-row"><div class="ct-day">Wednesday</div><div class="ct-content" style="display:flex;align-items:center;padding:14px"><span style="font-size:13px;color:var(--muted);font-style:italic">No classes</span></div></div>
+    <div class="ct-row"><div class="ct-day">Thursday</div><div class="ct-content"><div class="ct-class"><div class="ct-time acc">6:00 – 8:00 pm</div><div class="ct-info"><div class="ct-title">ACC2201 Zoom Tutorial</div><div class="ct-sub">Host: Dudu Luo · Recurring weekly (AEST)</div><span class="ct-badge live">Live — required</span><br><a href="https://studydesk.unisq.edu.au/m2/mod/zoom/view.php?id=3194712" target="_blank" class="ct-join acc">🔗 Join via StudyDesk →</a></div></div></div></div>
+    <div class="ct-row"><div class="ct-day">Friday</div><div class="ct-content" style="display:flex;align-items:center;padding:14px"><span style="font-size:13px;color:var(--muted);font-style:italic">No classes</span></div></div>
+    <div class="ct-row" style="background:#faf5ff"><div class="ct-day" style="color:var(--law)">LAW2500</div><div class="ct-content" style="display:flex;align-items:center;padding:14px"><div><div class="ct-title" style="color:var(--law)">Self-directed — no weekly class</div><div class="ct-sub">Work through module readings at your own pace. Use Tuesday drop-in if you need support.</div></div></div></div>
+  </div>
+
+  <div class="sh">🗓 Weekly Study Rhythm</div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px">You work 8:30–4:30 Mon–Fri. This targets <strong>~14 hrs/week</strong> across both subjects.</p>
+  <div class="sched-card">
+    <h3>🌙 Weekday Evenings</h3>
+    <div class="day-row"><div class="day-nm">Monday</div><div class="day-slots"><span class="slot acc">5:30–7pm · ACC2201 readings</span></div></div>
+    <div class="day-row"><div class="day-nm">Tuesday</div><div class="day-slots"><span class="slot law">5:30–7pm · LAW2500 readings</span></div></div>
+    <div class="day-row"><div class="day-nm">Wednesday</div><div class="day-slots"><span class="slot acc">5:30–7pm · ACC2201 tutorial activities</span></div></div>
+    <div class="day-row"><div class="day-nm">Thursday</div><div class="day-slots"><span class="slot acc">6:00–8:00pm · ACC2201 Zoom Tutorial (Dudu Luo)</span></div></div>
+    <div class="day-row"><div class="day-nm">Friday</div><div class="day-slots"><span class="slot brk">Rest or catch-up</span></div></div>
+  </div>
+  <div class="sched-card">
+    <h3>☀️ Weekends</h3>
+    <div class="day-row"><div class="day-nm">Saturday</div><div class="day-slots"><span class="slot acc">9–11am · ACC2201 assignments</span><span class="slot law">11:30am–1:30pm · LAW2500 deep work</span></div></div>
+    <div class="day-row"><div class="day-nm">Sunday</div><div class="day-slots"><span class="slot acc">9–10:30am · ACC2201 review</span><span class="slot law">11am–12:30pm · LAW2500 consolidation</span></div></div>
+  </div>
+  <div class="sched-card">
+    <h3>⚡ Sprint Weeks</h3>
+    <div class="day-row"><div class="day-nm" style="font-size:11px">Wk 3–4</div><div class="day-slots"><span class="slot acc">ACC2201 A1 due 26 Jun</span><span class="slot law">LAW2500 Quiz 1 due 26 Jun</span></div></div>
+    <div class="day-row"><div class="day-nm" style="font-size:11px">Wk 6–8</div><div class="day-slots"><span class="slot law">LAW Problem Solving due 24 Jul</span><span class="slot acc">ACC2201 Case Study due 31 Jul</span></div></div>
+    <div class="day-row"><div class="day-nm" style="font-size:11px">Wk 10–11</div><div class="day-slots"><span class="slot law">LAW2500 Quiz 2 due 14 Aug</span></div></div>
+    <div class="day-row"><div class="day-nm" style="font-size:11px">Wk 12+</div><div class="day-slots"><span class="slot exam">Both exams — open book prep from Wk 10</span></div></div>
+  </div>
+  <div class="sched-card">
+    <h3>💡 Tips</h3>
+    <ul class="tip-list">
+      <li>Evenings are best for reading — lower cognitive load after work</li>
+      <li>Saturday mornings for hard problem-solving and assignment drafting</li>
+      <li>Both exams are open book — build organised summary notes from Week 10</li>
+      <li>ACC2201 Case Study (40%) — begin outlining by Week 5 at the latest</li>
+      <li>LAW2500 Problem Solving (30%) — use IRAC; start planning Week 5–6</li>
+      <li>Use the 🃏 Flashcard tab daily — spaced repetition beats cramming</li>
+    </ul>
+  </div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="pane-flash" class="pane">
+  <div style="margin:12px 0 16px">
+    <div style="font-size:18px;font-weight:900;color:var(--pink)">🃏 Flashcards</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:3px">Spaced repetition (SM-2) — review due cards daily for best results</div>
+  </div>
+  <div class="fc-stats">
+    <div class="fc-stat"><div class="fc-stat-n pink" id="fc-due">0</div><div class="fc-stat-l">Due today</div></div>
+    <div class="fc-stat"><div class="fc-stat-n green" id="fc-done-today">0</div><div class="fc-stat-l">Reviewed</div></div>
+    <div class="fc-stat"><div class="fc-stat-n blue" id="fc-total">0</div><div class="fc-stat-l">Total cards</div></div>
+  </div>
+  <div class="fc-filters">
+    <button class="fc-filt active" onclick="setFcFilter('all',this)">All</button>
+    <button class="fc-filt" onclick="setFcFilter('acc',this)">📊 ACC2201</button>
+    <button class="fc-filt" onclick="setFcFilter('law',this)">⚖️ LAW2500</button>
+    <button class="fc-filt" onclick="setFcFilter('due',this)">⏰ Due only</button>
+  </div>
+  <div id="fc-area"></div>
+</div>
+
+<!-- GRADES -->
+<div id="pane-grades" class="pane">
+  <div style="margin:12px 0 16px">
+    <div style="font-size:18px;font-weight:900;color:var(--green)">📈 Grade Tracker</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:3px">Enter your marks as results come in. Projection updates automatically.</div>
+  </div>
+  <div class="gpa-box" id="gpa-box">
+    <div class="gpa-main">
+      <div class="gpa-num" id="gpa-num">–</div>
+      <div class="gpa-right">
+        <div class="gpa-grade-lbl" id="gpa-grade">Awaiting results</div>
+        <div class="gpa-desc" id="gpa-desc">Enter marks below to see your projected grade</div>
+      </div>
+    </div>
+    <div class="gpa-sub" id="gpa-sub">Projected final weighted average across both subjects</div>
+    <div class="grade-scale">
+      <div class="gs-item" data-min="85">7 · HD</div>
+      <div class="gs-item" data-min="75">6 · D</div>
+      <div class="gs-item" data-min="65">5 · C</div>
+      <div class="gs-item" data-min="50">4 · P</div>
+      <div class="gs-item" data-min="0">Fail</div>
+    </div>
+  </div>
+
+  <div class="grade-section">
+    <h3><span style="color:var(--acc)">●</span> ACC2201 — Financial Reporting &amp; Analysis A</h3>
+    <div id="grade-rows-acc"></div>
+  </div>
+
+  <div class="grade-section">
+    <h3><span style="color:var(--law)">●</span> LAW2500 — Commercial Property Law</h3>
+    <div id="grade-rows-law"></div>
+  </div>
+
+  <div class="proj-box" id="proj-box">
+    <h4>📐 Grade Projection</h4>
+    <div class="proj-row"><span>Marks entered so far</span><strong id="proj-entered">–</strong></div>
+    <div class="proj-row"><span>Weight of entered assessments</span><strong id="proj-weight">–</strong></div>
+    <div class="proj-row"><span>Projected final grade (if 65% on rest)</span><strong id="proj-65">–</strong></div>
+    <div class="proj-row"><span>Projected final grade (if 75% on rest)</span><strong id="proj-75">–</strong></div>
+    <div class="proj-row"><span>Projected final grade (if 85% on rest)</span><strong id="proj-85">–</strong></div>
+  </div>
+</div>
+
+<!-- TIMER MODAL -->
+<div class="modal-bg" id="timer-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">⏱️ Focus Timer</div>
+      <button class="modal-close" onclick="closeTimer()">✕</button>
+    </div>
+    <div class="modal-sub">Pomodoro technique — 25 min work, 5 min break</div>
+    <div class="timer-phases">
+      <button class="tph active" onclick="setPhase(0,this)">Work · 25m</button>
+      <button class="tph" onclick="setPhase(1,this)">Short · 5m</button>
+      <button class="tph" onclick="setPhase(2,this)">Long · 15m</button>
+    </div>
+    <div class="timer-face">
+      <div class="timer-time" id="timer-display">25:00</div>
+      <div class="timer-lbl" id="timer-phase-lbl">Focus session</div>
+      <div class="timer-pomo" id="timer-pomo-count">🍅 0 pomodoros today</div>
+    </div>
+    <div class="timer-btns">
+      <button class="tbtn start" id="timer-start-btn" onclick="toggleTimer()">▶ Start</button>
+      <button class="tbtn reset" onclick="resetTimer()">↺ Reset</button>
+    </div>
+    <div class="timer-log">
+      <div class="tlog-title">Today's sessions</div>
+      <div id="timer-log-list"><div style="font-size:12px;color:var(--muted);font-style:italic">No sessions yet</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING TIMER BUTTON -->
+<div class="float-btn">
+  <button onclick="openTimer()" title="Focus Timer">⏱️</button>
+</div>
+
+<script>
+// ===== CORE UTILS =====
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+function daysUntil(ds){const d=new Date(ds);d.setHours(0,0,0,0);return Math.ceil((d-TODAY)/86400000);}
+function fmtDate(ds){return new Date(ds).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});}
+function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function lsJ(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function lsJSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+// ===== ASSESSMENTS =====
+const ASSESSMENTS = [
+  {subj:'ACC2201',label:'Problem Solving (Written)',due:'2026-06-26',wt:'10%',wtN:10,cls:'acc',note:'Topics 1–4'},
+  {subj:'LAW2500',label:'Quiz 1 (online)',due:'2026-06-26',wt:'15%',wtN:15,cls:'law',note:'Modules 1–4'},
+  {subj:'LAW2500',label:'Problem Solving Assignment',due:'2026-07-24',wt:'30%',wtN:30,cls:'law',note:'Modules 1–6'},
+  {subj:'ACC2201',label:'Case Study',due:'2026-07-31',wt:'40%',wtN:40,cls:'acc',note:'Topics 1–7'},
+  {subj:'LAW2500',label:'Quiz 2 (online)',due:'2026-08-14',wt:'15%',wtN:15,cls:'law',note:'Modules 7–9'},
+  {subj:'ACC2201',label:'Invigilated Exam',due:'2026-08-28',wt:'50%',wtN:50,cls:'acc',note:'All topics, open book'},
+  {subj:'LAW2500',label:'Invigilated Exam',due:'2026-08-28',wt:'40%',wtN:40,cls:'law',note:'All modules, open book'},
+];
+
+const WEEK_DATES=[{w:1,s:'2026-06-01',e:'2026-06-05'},{w:2,s:'2026-06-08',e:'2026-06-12'},{w:3,s:'2026-06-15',e:'2026-06-19'},{w:4,s:'2026-06-22',e:'2026-06-26'},{w:5,s:'2026-06-29',e:'2026-07-03'},{w:6,s:'2026-07-06',e:'2026-07-10'},{w:7,s:'2026-07-13',e:'2026-07-17'},{w:8,s:'2026-07-20',e:'2026-07-24'},{w:9,s:'2026-07-27',e:'2026-07-31'},{w:10,s:'2026-08-03',e:'2026-08-07'},{w:11,s:'2026-08-10',e:'2026-08-14'},{w:12,s:'2026-08-17',e:'2026-08-21'},{w:'Final',s:'2026-08-24',e:'2026-08-28'}];
+function currentWeek(){const t=TODAY.getTime();for(const d of WEEK_DATES){const s=new Date(d.s).getTime(),e=new Date(d.e).getTime()+86400000;if(t>=s&&t<e)return d.w;}if(t<new Date(WEEK_DATES[0].s).getTime())return 0;return'done';}
+const CW=currentWeek();
+
+// ===== CHECKLIST =====
+function ckLoad(id){return ls('ck_'+id)==='1';}
+function ckSave(id,v){lsSet('ck_'+id,v?'1':'0');}
+function allItems(w){return[...w.readings.map(r=>'📖 '+r),...w.moodle.map(m=>'💻 '+m),...w.tutorial.map(t=>'✏️ '+t)];}
+function countItems(weeks){let total=0,done=0;weeks.forEach(w=>{if(w.isBreak)return;allItems(w).forEach((_,i)=>{total++;if(ckLoad(w.id+'_'+i))done++;});});return{total,done};}
+
+// ===== WEEK DATA =====
+const ACC_WEEKS=[
+  {week:1,dates:'1–5 Jun',topic:'Conceptual Framework for Financial Reporting',summary:'Introduces the IASB/AASB Conceptual Framework — the foundation for all financial reporting. Covers the objective of general purpose financial statements, qualitative characteristics (relevance, faithful representation, comparability, verifiability, timeliness, understandability), elements of financial statements, and recognition/measurement concepts.',keyTerms:['IASB Conceptual Framework','AASB','Qualitative characteristics','Relevance','Faithful representation','General purpose financial statements','Recognition criteria','Measurement bases'],readings:['Hoggett et al. — Chapter 2'],moodle:['Topic 1 Moodle Book'],tutorial:['Topic 1 Tutorial Activities'],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632&section=8',id:'acc-w1'},
+  {week:2,dates:'8–12 Jun',topic:'Theories of Financial Accounting',summary:'Examines major theories explaining accounting practice: Positive Accounting Theory (PAT), agency theory, political cost hypothesis, stakeholder theory, and legitimacy theory. Explores why managers make accounting choices and how organisations respond to social/political pressures.',keyTerms:['Positive Accounting Theory (PAT)','Agency theory','Debt covenant hypothesis','Bonus plan hypothesis','Political cost hypothesis','Stakeholder theory','Legitimacy theory','Earnings management'],readings:['Hoggett et al. — Chapter 3'],moodle:['Topic 2 Moodle Book'],tutorial:['Topic 2 Tutorial Activities'],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632&section=9',id:'acc-w2'},
+  {week:3,dates:'15–19 Jun',topic:'Share Capital and Reserves',summary:'Covers the equity section of a company balance sheet — types of shares (ordinary, preference), share issues, calls, forfeiture and reissue, share buybacks, dividends (cash and bonus), and reserves (general, asset revaluation, retained earnings). Includes journal entries for each transaction.',keyTerms:['Ordinary shares','Preference shares','Share issue (application/allotment/calls)','Calls in arrears','Forfeiture','Share buyback','Dividends (cash/bonus)','Asset revaluation surplus','Retained earnings'],readings:['Hoggett et al. — Chapter 13'],moodle:['Topic 3 Moodle Book'],tutorial:['Topic 3 Tutorial Activities'],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632&section=10',id:'acc-w3'},
+  {week:4,dates:'22–26 Jun',topic:'Statement of P&L, Comprehensive Income & Changes in Equity',summary:'Prepares and interprets the Statement of Profit or Loss and Other Comprehensive Income, and the Statement of Changes in Equity. Covers revenue/expense classification, OCI items (unrealised gains/losses on revaluations, hedging instruments), reclassification adjustments, and the link between these statements and equity movements.',keyTerms:['Profit or loss','Other comprehensive income (OCI)','Total comprehensive income','Reclassification adjustment','Statement of changes in equity','Contributed equity','Retained earnings waterfall'],readings:['Hoggett et al. — Chapter 13'],moodle:['Topic 4 Moodle Book'],tutorial:['Topic 4 Tutorial Activities'],assessment:{label:'⚠️ Assessment 1 — Problem Solving (Written)',due:'26 June 2026',wt:'10%',note:'Prescribed company: Woolworths Group (2025 Annual Report). Max 600 words. Q1: Why users need general purpose financial reports + how Woolworths shows regulated environment. Q2: 2 qualitative characteristics from Conceptual Framework. Q3: 1 accounting theory (PAT/Agency/Stakeholder/Legitimacy). Harvard referencing. AI Level 1. Individual.',urgent:true},sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632&section=3',id:'acc-w4'},
+  {week:5,dates:'29 Jun–3 Jul',topic:'The Statement of Cash Flows',summary:'Prepares the Statement of Cash Flows using the direct and indirect methods. Classifies transactions as operating, investing, or financing activities. Reconciles net profit to net operating cash flows. Interprets what the cash flow statement reveals about a business\'s liquidity and financial health.',keyTerms:['Direct method','Indirect method','Operating activities','Investing activities','Financing activities','Cash equivalents','Reconciliation of profit to operating cash flows'],readings:['Hoggett et al. — Chapter 19'],moodle:['Topic 5 Moodle Book'],tutorial:['Topic 5 Tutorial Activities'],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632&section=12',id:'acc-w5'},
+  {week:6,dates:'6–10 Jul',topic:'Analysis & Interpretation of Financial Statements',summary:'Applies ratio analysis to assess profitability, liquidity, efficiency, capital structure, and market performance. Covers the DuPont framework, horizontal and vertical analysis, limitations of ratio analysis, and how to compare results against benchmarks or industry averages.',keyTerms:['Profitability ratios (ROA, ROE, NPM)','Liquidity ratios (current, quick)','Efficiency ratios (asset turnover)','Leverage/gearing ratios','DuPont analysis','Horizontal analysis','Vertical/common-size analysis','Benchmarking'],readings:['Hoggett et al. — Chapter 19'],moodle:['Topic 6 Moodle Book'],tutorial:['Topic 6 Tutorial Activities'],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632&section=13',id:'acc-w6'},
+  {week:7,dates:'13–17 Jul',topic:'Flexible Learning Week',summary:'Use this week to review Topics 1–6, catch up on missed readings, and begin drafting the Case Study (Assessment 2, due 31 July).',keyTerms:[],readings:[],moodle:[],tutorial:[],assessment:null,isBreak:true,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632',id:'acc-w7'},
+  {week:8,dates:'20–24 Jul',topic:'Accounting for Sustainability',summary:'Explores sustainability and ESG (Environmental, Social, Governance) reporting. Covers GRI Standards, Integrated Reporting, ISSB sustainability disclosure standards (IFRS S1 & S2), carbon accounting, and the concept of materiality in non-financial reporting.',keyTerms:['GRI Standards','Integrated Reporting (<IR>)','ISSB / IFRS S1 & S2','Triple bottom line','Carbon accounting','ESG disclosure','Materiality','Sustainability-linked KPIs'],readings:['Hoggett et al. — Chapter 32'],moodle:['Topic 7 Moodle Book'],tutorial:['Topic 7 Tutorial Activities'],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632&section=15',id:'acc-w8'},
+  {week:9,dates:'27–31 Jul',topic:'Accounting for Inventory',summary:'Covers recognition, measurement and disclosure of inventories under AASB 102/IAS 2. Topics include cost formulas (FIFO, weighted average cost), the lower of cost or net realisable value (LCNRV) principle, inventory write-downs and reversals, and differences between perpetual and periodic inventory systems.',keyTerms:['AASB 102 / IAS 2','FIFO','Weighted average cost','Net realisable value (NRV)','Lower of cost or NRV','Inventory write-down','Perpetual vs periodic systems','Cost of goods sold (COGS)'],readings:['Hoggett et al. — Chapter 7'],moodle:['Topic 8 Moodle Book'],tutorial:['Topic 8 Tutorial Activities'],assessment:{label:'⚠️ Assessment 2 — Case Study',due:'31 July 2026',wt:'40%',note:'Case company: Southern Outdoor Living Ltd. Opens 13 July. Parts A–C: ONE Excel workbook (individual). Part A: journal entries. Part B: P&L/OCI, Changes in Equity, Cash Flows. Part C: ratio calculations. Part D (GROUP, Word doc) — 800 words. Form group by 3 July — email dudu.luo@unisq.edu.au. AI Level 1. Harvard referencing.',urgent:true},sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632&section=4',id:'acc-w9'},
+  {week:10,dates:'3–7 Aug',topic:'Accounting for Property, Plant & Equipment',summary:'Covers AASB 116/IAS 16 — initial recognition and measurement of PP&E (cost model vs revaluation model), depreciation methods (straight-line, diminishing balance, units of production), useful life estimates, residual values, impairment testing under AASB 136, and derecognition.',keyTerms:['AASB 116 / IAS 16','Cost model','Revaluation model','Depreciation methods','Impairment (AASB 136)','Residual value','Useful life','Derecognition','Revaluation surplus'],readings:['Hoggett et al. — Chapters 4 & 6'],moodle:['Topic 9 Moodle Book'],tutorial:['Topic 9 Tutorial Activities'],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632&section=17',id:'acc-w10'},
+  {week:11,dates:'10–14 Aug',topic:'Accounting for Liabilities, Provisions & Contingencies',summary:'Examines AASB 137/IAS 37 — distinguishes provisions (recognised liabilities with uncertain timing/amount) from contingent liabilities (disclosed only, not recognised) and contingent assets. Covers present obligations, constructive obligations, best estimate measurement, onerous contracts, and decommissioning provisions.',keyTerms:['AASB 137 / IAS 37','Provision','Contingent liability','Contingent asset','Present obligation','Constructive obligation','Best estimate','Onerous contracts','Decommissioning provision'],readings:['Hoggett et al. — Chapter 10'],moodle:['Topic 10 Moodle Book'],tutorial:['Topic 10 Tutorial Activities'],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632&section=18',id:'acc-w11'},
+  {week:12,dates:'17–21 Aug',topic:'Revision Week',summary:'Review all topics for the invigilated open-book exam. Focus on financial statement preparation and analysis, ratio interpretation, PP&E, inventory, and provisions. Create a well-organised reference booklet.',keyTerms:[],readings:['Review: Chs 2, 3, 7, 10, 13, 19, 32'],moodle:[],tutorial:[],assessment:null,isBreak:true,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36632',id:'acc-w12'},
+];
+
+const LAW_WEEKS=[
+  {week:1,dates:'1–5 Jun',topic:'Introduction to the Nature of Property',summary:'Establishes the legal concept of "property" — not a thing, but a bundle of rights. Distinguishes real property (land and fixtures) from personal property. Covers ownership vs possession, the concept of title, and how property rights are enforced.',keyTerms:['Bundle of rights','Real property','Personal property','Fixture','Ownership vs possession','Title','Chose in action','Chose in possession','Numerus clausus principle'],readings:['Dixon, Commercial and Personal Property Law Ch. 1 (3rd ed, 2019)'],moodle:['Module 1 Lecture Slides'],tutorial:['Peer to Peer Forum'],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w1'},
+  {week:2,dates:'8–12 Jun',topic:'Real Property — Torrens Title, Strata/Community Title & Leases',summary:'The Torrens title system makes the register the foundation of land title — indefeasibility of title means a registered proprietor takes free of prior interests (subject to exceptions like fraud). Covers strata and community title schemes, and commercial leases — how they\'re created, key covenants, and enforcement.',keyTerms:['Torrens title system','Indefeasibility of title','Register','Fraud exception','Strata title','Community title','Leasehold estate','Lessor/lessee','Quiet enjoyment','Covenants in leases','Caveats'],readings:['Turner & Trone, Australian Commercial Law Ch. 29 (32nd ed)','Vigilanti-Northway, Understanding Real Property Law Ch. 9'],moodle:[],tutorial:[],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w2'},
+  {week:3,dates:'15–19 Jun',topic:'Securitisation of Real Property — Mortgages & Priorities',summary:'Examines how real property is used as security. Covers creation and registration of mortgages under the Torrens system, rights of the mortgagee (possession, power of sale, foreclosure), the process for enforcing a mortgage, discharge, and priority rules between competing lenders.',keyTerms:['Mortgage','Mortgagor / Mortgagee','Power of sale','Foreclosure','Possession','Priority rules','Tacking','Discharge of mortgage','Caveat','Registered vs unregistered mortgage'],readings:['Turner & Trone, Australian Commercial Law Ch. 29 [29.210]–[29.420]'],moodle:[],tutorial:[],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w3'},
+  {week:4,dates:'22–26 Jun',topic:'Personal Property',summary:'Covers personal property — tangible (choses in possession) and intangible (choses in action). Examines how title to personal property is transferred, the nemo dat rule, and its exceptions (estoppel, mercantile agents, buyer/seller in possession, bona fide purchaser for value without notice).',keyTerms:['Personal property','Tangible / intangible','Nemo dat quod non habet','Estoppel','Mercantile agent','Buyer in possession','Seller in possession','Bona fide purchaser','Sale of Goods Act','Statutory exceptions to nemo dat'],readings:['Australian Commercial Law Ch. 1: Personal Property (34th ed, 2022)'],moodle:[],tutorial:[],assessment:{label:'⚠️ Quiz 1 (online)',due:'26 June 2026',wt:'15%',note:'Opens 24 June, closes 26 June 11:59pm AEST. Covers Modules 1–4. Revise key terms and rules from all four modules. 📌 REMINDER: Task sheet not yet on StudyDesk — check back when uploaded.',urgent:true},sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w4'},
+  {week:5,dates:'29 Jun–3 Jul',topic:'Securitisation of Personal Property & the PPSR',summary:'Introduces the Personal Property Securities Act 2009 (PPSA) and the Personal Property Securities Register (PPSR). Covers how security interests are created (attachment), perfected (registration, possession, or control), and how they rank against each other (priority rules). Key concept: Purchase Money Security Interest (PMSI).',keyTerms:['PPSA 2009','PPSR','Security interest','Attachment','Perfection','Registration','Control','PMSI (Purchase Money Security Interest)','Priority rules','Vesting on insolvency','Collateral','Grantor/Secured party'],readings:['Australian Commercial Law Ch. 9: Personal Property Securities (34th ed)'],moodle:[],tutorial:[],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w5'},
+  {week:6,dates:'6–10 Jul',topic:'Introduction to Trusts (Trading & Discretionary)',summary:'Introduces trusts in the commercial context — the three certainties needed to create a valid trust (intention, subject matter, objects), trustee duties, and different trust types used in business: trading trusts and discretionary (family) trusts. Explores asset protection and tax planning uses.',keyTerms:['Trust','Trustee / Beneficiary','Settlor','Three certainties','Express trust','Discretionary trust','Trading trust','Fiduciary duties','Beneficial interest','Trust deed','Unit trust'],readings:['Australian Commercial Law Ch. 12 (34th ed)'],moodle:[],tutorial:[],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w6'},
+  {week:7,dates:'13–17 Jul',topic:'Semester Break — Catch Up & Assignment Prep',summary:'Flexible week. Use this time to catch up on any missed readings from Modules 1–6 and finalise your Problem Solving assignment (due ~24 July). Use the IRAC method: Issue → Rule → Application → Conclusion.',keyTerms:[],readings:[],moodle:[],tutorial:[],assessment:null,isBreak:true,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w7'},
+  {week:8,dates:'20–24 Jul',topic:'Semester Break — Problem Solving Assignment Due',summary:'Problem Solving assignment due this week — finalise, proofread, check legal citations (AGLC4 unless otherwise specified), and submit via StudyDesk before 11:59pm AEST.',keyTerms:[],readings:[],moodle:[],tutorial:[],assessment:{label:'⚠️ Problem Solving Assignment',due:'~24 July 2026',wt:'30%',note:'Worth 30% — major LAW2500 written task. Problem-style legal question based on Modules 1–6. Structure with IRAC. Start drafting Week 5–6. 📌 REMINDER: Task sheet not yet on StudyDesk — check back when uploaded.',urgent:true},isBreak:true,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w8'},
+  {week:9,dates:'27–31 Jul',topic:'Superannuation',summary:'Overview of the Australian superannuation system — superannuation funds, self-managed super funds (SMSFs), the trust structure of super funds, taxation at contribution/accumulation/benefit phases, the Superannuation Guarantee (SG) scheme (employer obligations, OTE, SG charge), and the regulatory framework (APRA, ATO, ASIC roles).',keyTerms:['Superannuation fund','SMSF','Superannuation Guarantee (SG)','Ordinary time earnings (OTE)','Concessional contributions','Non-concessional contributions','Tax concessions (15%)','Complying fund','APRA','ATO','ASIC'],readings:['Stuart Jones, Australian Superannuation Handbook 2023–24 (selected chapters)'],moodle:[],tutorial:[],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w9'},
+  {week:10,dates:'3–7 Aug',topic:'Intellectual Property — Introduction & Copyright',summary:'Introduces Australian IP law through copyright. Covers subsistence (original literary, artistic, musical, dramatic works), ownership, exclusive rights, duration (life + 70 years for works), direct and indirect infringement, defences (fair dealing), and moral rights.',keyTerms:['Copyright Act 1968 (Cth)','Subsistence of copyright','Originality','Literary/artistic/musical works','Duration','Exclusive rights','Infringement (direct/indirect)','Authorisation liability','Fair dealing','Moral rights'],readings:['Australian Commercial Law Ch. 16 [16.20]–[16.1270] (34th ed)'],moodle:[],tutorial:[],assessment:{label:'⚠️ Quiz 2 (online) — opening soon',due:'14 August 2026',wt:'15%',note:'Opens 12 August, closes 14 August 11:59pm AEST. Covers Modules 7–9. Begin revising from this week. 📌 REMINDER: Task sheet not yet on StudyDesk — check back when uploaded.',urgent:false},sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w10'},
+  {week:11,dates:'10–14 Aug',topic:'Intellectual Property — Patents & Industrial Design',summary:'Patents under the Patents Act 1990 (Cth) — requirements for patentability: novelty, inventive step, manner of manufacture, utility; rights of patent holders; infringement and defences. Registered designs under the Designs Act 2003 — what can be registered, ownership, infringement.',keyTerms:['Patents Act 1990 (Cth)','Patentability criteria','Novelty','Inventive step','Manner of manufacture','Utility','Patent term (20 years)','Patent infringement','Designs Act 2003','Registered design'],readings:['Australian Commercial Law Ch. 16 [16.1280]–[16.1890] (34th ed)'],moodle:[],tutorial:[],assessment:{label:'⚠️ Quiz 2 — due this week',due:'14 August 2026',wt:'15%',note:'Quiz 2 closes 14 August — submit by 11:59pm AEST. Ensure you have covered Mods 7, 8, and 9.',urgent:true},sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w11'},
+  {week:12,dates:'17–21 Aug',topic:'Intellectual Property — Trademarks & Passing Off',summary:'Trade marks under the Trade Marks Act 1995 (Cth) — registration requirements (distinctiveness), rights conferred, infringement (deceptive similarity), defences, and remedies. Passing off — common law protection for unregistered marks; elements: goodwill, misrepresentation, damage.',keyTerms:['Trade Marks Act 1995 (Cth)','Trade mark registration','Distinctiveness','Deceptive similarity','Infringement','Well-known marks','Passing off','Goodwill','Misrepresentation','Damage','Injunction','Account of profits'],readings:['Australian Commercial Law Ch. 16 [16.900]–[16.2360] (34th ed)'],moodle:[],tutorial:[],assessment:null,sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-w12'},
+  {week:'Final',dates:'24–28 Aug',topic:'Insurance Law + Exam Week',summary:'Module 11: Insurance Law under the Insurance Contracts Act 1984 (Cth). Covers types of insurance, the duty of utmost good faith and disclosure, insurable interest, indemnity principle, subrogation, and contribution. LAW2500 invigilated exam is also this week.',keyTerms:['Insurance Contracts Act 1984 (Cth)','Utmost good faith','Duty of disclosure','Insurable interest','Indemnity','Subrogation','Contribution','Exclusion clauses'],readings:['Australian Commercial Law Ch. 11 (selected sections) (34th ed)'],moodle:[],tutorial:[],assessment:{label:'🎓 Invigilated Exam',due:'24–28 August 2026',wt:'40%',note:'Open book, web-invigilated from home. Photo ID required. Prepare organised notes booklet covering all modules.',urgent:false},sdUrl:'https://studydesk.unisq.edu.au/m2/course/view.php?id=36501',id:'law-wfinal'},
+];
+
+// ===== FLASHCARD DATA =====
+const FLASHCARDS = [];
+function buildFlashcards(){
+  [...ACC_WEEKS,...LAW_WEEKS].forEach(w=>{
+    if(!w.keyTerms||!w.keyTerms.length)return;
+    const subj=w.id.startsWith('acc')?'acc':'law';
+    w.keyTerms.forEach((term,i)=>{
+      FLASHCARDS.push({
+        id:`${w.id}_fc${i}`, front:term,
+        topic:w.topic, subject:subj,
+        week:w.week, context:w.summary.slice(0,180)+'…'
+      });
+    });
+  });
+}
+buildFlashcards();
+
+// ===== SM-2 ALGORITHM =====
+function fcGetData(id){return lsJ('fc2_'+id)||{ef:2.5,interval:1,reps:0,due:'2000-01-01',reviewedToday:false};}
+function fcSetData(id,d){lsJSet('fc2_'+id,d);}
+function fcIsDue(id){
+  const d=fcGetData(id);
+  const due=new Date(d.due); due.setHours(0,0,0,0);
+  return due<=TODAY;
+}
+function sm2Rate(cardId,quality){
+  // quality: 0=again,1=hard,2=good,3=easy
+  let {ef,interval,reps}=fcGetData(cardId);
+  const q=[1,2,4,5][quality];
+  if(q<3){reps=0;interval=1;}
+  else{
+    if(reps===0)interval=1;
+    else if(reps===1)interval=6;
+    else interval=Math.round(interval*ef);
+    reps++;
+  }
+  ef=Math.max(1.3,ef+(0.1-(5-q)*(0.08+(5-q)*0.02)));
+  const due=new Date(TODAY);due.setDate(due.getDate()+interval);
+  const todayStr=TODAY.toISOString().split('T')[0];
+  fcSetData(cardId,{ef,interval,reps,due:due.toISOString().split('T')[0],lastReview:todayStr});
+  // track reviewed today
+  const sess=lsJ('fc_sess_'+todayStr)||{reviewed:0};
+  sess.reviewed++;
+  lsJSet('fc_sess_'+todayStr,sess);
+}
+
+// ===== FLASHCARD STATE =====
+let fcFilter='all', fcQueue=[], fcIdx=0, fcFlipped=false;
+function setFcFilter(f,btn){
+  fcFilter=f;
+  document.querySelectorAll('.fc-filt').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildFcQueue();
+  renderFc();
+}
+function buildFcQueue(){
+  const todayStr=TODAY.toISOString().split('T')[0];
+  let cards=FLASHCARDS.filter(c=>{
+    if(fcFilter==='acc')return c.subject==='acc';
+    if(fcFilter==='law')return c.subject==='law';
+    if(fcFilter==='due')return fcIsDue(c.id);
+    return true;
+  });
+  // Sort: due cards first, then by subject
+  cards.sort((a,b)=>{
+    const ad=fcIsDue(a.id)?0:1, bd=fcIsDue(b.id)?0:1;
+    return ad-bd;
+  });
+  fcQueue=cards; fcIdx=0; fcFlipped=false;
+}
+function renderFc(){
+  const due=FLASHCARDS.filter(c=>fcIsDue(c.id)).length;
+  const todayStr=TODAY.toISOString().split('T')[0];
+  const sess=lsJ('fc_sess_'+todayStr)||{reviewed:0};
+  document.getElementById('fc-due').textContent=due;
+  document.getElementById('fc-done-today').textContent=sess.reviewed||0;
+  document.getElementById('fc-total').textContent=FLASHCARDS.length;
+  const area=document.getElementById('fc-area');
+  if(!fcQueue.length){area.innerHTML='<div class="fc-done"><h3>All done! 🎉</h3><p>No cards match this filter.</p></div>';return;}
+  const card=fcQueue[fcIdx];
+  if(!card){
+    area.innerHTML=`<div class="fc-done"><h3>Session complete! 🎉</h3><p>You've reviewed all ${fcQueue.length} cards in this session.</p><button onclick="buildFcQueue();renderFc()">Review again</button></div>`;
+    return;
+  }
+  const isDue=fcIsDue(card.id);
+  const sCol=card.subject==='acc'?'acc':'law';
+  const frontBorder=card.subject==='acc'?'acc-fc':'law-fc';
+  area.innerHTML=`
+  <div style="font-size:12px;color:var(--muted);margin-bottom:10px;text-align:center">Card ${fcIdx+1} of ${fcQueue.length} · ${isDue?'<span style="color:var(--pink);font-weight:700">Due for review</span>':'scheduled'}</div>
+  <div class="card-scene" onclick="flipCard()" id="card-scene">
+    <div class="card-3d${fcFlipped?' flipped':''}" id="card-3d">
+      <div class="card-face card-front ${frontBorder}">
+        <div class="card-subject ${sCol}">${card.subject==='acc'?'ACC2201 — Accounting':'LAW2500 — Property Law'}</div>
+        <div class="card-term">${card.front}</div>
+        <div class="card-hint">Week ${card.week}: ${card.topic.length>40?card.topic.slice(0,40)+'…':card.topic}</div>
+        <div class="card-flip-hint">👆 tap to reveal</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-topic-lbl">Week ${card.week} · ${card.subject==='acc'?'ACC2201':'LAW2500'}</div>
+        <div class="card-topic-name">${card.topic}</div>
+        <div class="card-context">${card.context}</div>
+        <div class="card-flip-hint">Rate your recall below</div>
+      </div>
+    </div>
+  </div>
+  <div class="fc-rate-btns" id="fc-rate-btns" style="${fcFlipped?'':'opacity:0.3;pointer-events:none'}">
+    <button class="fcb again" onclick="rateCard(0)">😰 Again<span class="fc-rate-lbl">&lt;1 day</span></button>
+    <button class="fcb hard" onclick="rateCard(1)">😕 Hard<span class="fc-rate-lbl">~1 day</span></button>
+    <button class="fcb good" onclick="rateCard(2)">🙂 Good<span class="fc-rate-lbl">~6 days</span></button>
+    <button class="fcb easy" onclick="rateCard(3)">😎 Easy<span class="fc-rate-lbl">longer</span></button>
+  </div>`;
+}
+function flipCard(){
+  fcFlipped=!fcFlipped;
+  const el=document.getElementById('card-3d');
+  if(el){el.classList.toggle('flipped',fcFlipped);}
+  const btns=document.getElementById('fc-rate-btns');
+  if(btns){btns.style.opacity=fcFlipped?'1':'0.3';btns.style.pointerEvents=fcFlipped?'all':'none';}
+}
+function rateCard(q){
+  const card=fcQueue[fcIdx];
+  if(!card)return;
+  sm2Rate(card.id,q);
+  fcIdx++;
+  fcFlipped=false;
+  renderFc();
+}
+
+// ===== GRADE TRACKER =====
+const ACC_ASSESS=[
+  {label:'Problem Solving (Written)',wt:10,idx:0,cls:'acc'},
+  {label:'Case Study',wt:40,idx:3,cls:'acc'},
+  {label:'Invigilated Exam',wt:50,idx:5,cls:'acc'},
+];
+const LAW_ASSESS=[
+  {label:'Quiz 1 (online)',wt:15,idx:1,cls:'law'},
+  {label:'Problem Solving Assignment',wt:30,idx:2,cls:'law'},
+  {label:'Quiz 2 (online)',wt:15,idx:4,cls:'law'},
+  {label:'Invigilated Exam',wt:40,idx:6,cls:'law'},
+];
+function gradeKey(idx){return'grade_'+idx;}
+function getGrade(idx){const v=ls(gradeKey(idx));return v===null?null:parseFloat(v);}
+function setGrade(idx,v){lsSet(gradeKey(idx),v);}
+
+function renderGradeRows(rows,containerId,cls){
+  const el=document.getElementById(containerId);
+  el.innerHTML=rows.map(r=>{
+    const saved=getGrade(r.idx);
+    const contrib=saved!==null?((saved/100)*r.wt).toFixed(1):'–';
+    return`<div class="grade-row">
+      <div class="grade-info">
+        <div class="grade-name">${r.label}</div>
+        <div class="grade-wt-lbl">Weight: ${r.wt}%</div>
+      </div>
+      <div class="grade-input-wrap">
+        <input class="grade-inp${cls==='law'?' law-inp':''}" type="number" min="0" max="100" placeholder="–"
+          value="${saved!==null?saved:''}"
+          data-idx="${r.idx}"
+          oninput="onGradeInput(this)"
+          onblur="onGradeInput(this)">
+        <span class="grade-out-of">/ 100</span>
+      </div>
+      <div class="grade-contrib" id="contrib-${r.idx}">${saved!==null?'<span style="color:var(--green)">+'+contrib+'%</span>':'–'}</div>
+    </div>`;
+  }).join('');
+}
+
+function onGradeInput(inp){
+  const idx=parseInt(inp.dataset.idx);
+  const v=inp.value.trim();
+  if(v===''||isNaN(parseFloat(v))){lsSet(gradeKey(idx),'');updateGpa();return;}
+  const clamped=Math.min(100,Math.max(0,parseFloat(v)));
+  setGrade(idx,clamped);
+  updateGpa();
+}
+
+function updateGpa(){
+  const allAssess=[...ACC_ASSESS,...LAW_ASSESS];
+  let earnedWeight=0, earnedMark=0, totalEntered=0;
+  allAssess.forEach(r=>{
+    const g=getGrade(r.idx);
+    if(g!==null&&g!==''){
+      earnedWeight+=r.wt;
+      earnedMark+=(g/100)*r.wt;
+      totalEntered++;
+      const c=document.getElementById('contrib-'+r.idx);
+      if(c)c.innerHTML=`<span style="color:var(--green)">+${((g/100)*r.wt).toFixed(1)}%</span>`;
+    } else {
+      const c=document.getElementById('contrib-'+r.idx);
+      if(c)c.textContent='–';
+    }
+  });
+  const totalWeight=100; // ACC=100%, LAW=100% — but they're separate subjects
+  // For GPA, treat each subject separately then average
+  const accTotal=ACC_ASSESS.reduce((s,r)=>s+r.wt,0);
+  const lawTotal=LAW_ASSESS.reduce((s,r)=>s+r.wt,0);
+  let accEarned=0,accEarnedW=0,lawEarned=0,lawEarnedW=0;
+  ACC_ASSESS.forEach(r=>{const g=getGrade(r.idx);if(g!==null&&g!==''){accEarned+=(g/100)*r.wt;accEarnedW+=r.wt;}});
+  LAW_ASSESS.forEach(r=>{const g=getGrade(r.idx);if(g!==null&&g!==''){lawEarned+=(g/100)*r.wt;lawEarnedW+=r.wt;}});
+
+  if(totalEntered===0){
+    document.getElementById('gpa-num').textContent='–';
+    document.getElementById('gpa-grade').textContent='Awaiting results';
+    document.getElementById('gpa-desc').textContent='Enter marks below to see your projected grade';
+    document.getElementById('proj-entered').textContent='–';
+    document.getElementById('proj-weight').textContent='–';
+    document.getElementById('proj-65').textContent='–';
+    document.getElementById('proj-75').textContent='–';
+    document.getElementById('proj-85').textContent='–';
+    updateGradeScale(null);
+    return;
+  }
+  // Current average across entered items
+  const currentAvg=earnedWeight>0?(earnedMark/earnedWeight*100):0;
+  document.getElementById('gpa-num').textContent=currentAvg.toFixed(1)+'%';
+  const {grade,desc}=gradeLabel(currentAvg);
+  document.getElementById('gpa-grade').textContent=grade;
+  document.getElementById('gpa-desc').textContent=desc;
+  updateGradeScale(currentAvg);
+
+  // Projections
+  document.getElementById('proj-entered').textContent=totalEntered+' assessment'+(totalEntered!==1?'s':'');
+  document.getElementById('proj-weight').textContent=earnedWeight+'% of total';
+  [65,75,85].forEach(assumed=>{
+    const remainW=accTotal-accEarnedW+lawTotal-lawEarnedW;
+    // project each subject
+    const accProj=(accEarned+(assumed/100*(accTotal-accEarnedW)))/accTotal*100;
+    const lawProj=(lawEarned+(assumed/100*(lawTotal-lawEarnedW)))/lawTotal*100;
+    const avg=(accProj+lawProj)/2;
+    const {grade}=gradeLabel(avg);
+    document.getElementById('proj-'+assumed).textContent=avg.toFixed(1)+'% — '+grade;
+  });
+}
+
+function gradeLabel(pct){
+  if(pct>=85)return{grade:'High Distinction (HD)',desc:'Outstanding — 7 GPA points'};
+  if(pct>=75)return{grade:'Distinction (D)',desc:'Excellent — 6 GPA points'};
+  if(pct>=65)return{grade:'Credit (C)',desc:'Very good — 5 GPA points'};
+  if(pct>=50)return{grade:'Pass (P)',desc:'Satisfactory — 4 GPA points'};
+  return{grade:'Fail (F)',desc:'Below passing threshold'};
+}
+function updateGradeScale(pct){
+  document.querySelectorAll('.gs-item').forEach(el=>{
+    const min=parseInt(el.dataset.min);
+    el.classList.toggle('active',pct!==null&&pct>=min&&(min===0?pct<50:true)&&(min===85?true:pct<parseInt(el.dataset.min)+10||(min===0)));
+  });
+  // Simpler: highlight the one bracket
+  document.querySelectorAll('.gs-item').forEach(el=>{el.classList.remove('active');});
+  if(pct===null)return;
+  const thresholds=[85,75,65,50,0];
+  for(let i=0;i<thresholds.length;i++){
+    if(pct>=thresholds[i]){
+      document.querySelectorAll('.gs-item')[i].classList.add('active');
+      break;
+    }
+  }
+}
+
+// ===== CONFETTI =====
+function confetti(originX,originY){
+  const canvas=document.getElementById('confetti-canvas');
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+  const cols=['#db2777','#2563eb','#7c3aed','#f97316','#16a34a','#f59e0b'];
+  const particles=Array.from({length:70},()=>({
+    x:originX||canvas.width/2, y:originY||canvas.height*0.4,
+    vx:(Math.random()-0.5)*14, vy:-Math.random()*12-4,
+    color:cols[Math.floor(Math.random()*cols.length)],
+    w:Math.random()*8+4, h:Math.random()*5+3,
+    rot:Math.random()*360, rotV:(Math.random()-0.5)*12,
+    gravity:0.45, life:1.0
+  }));
+  function frame(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let alive=false;
+    particles.forEach(p=>{
+      if(p.life<=0)return;
+      p.x+=p.vx; p.y+=p.vy; p.vy+=p.gravity; p.rot+=p.rotV; p.life-=0.014;
+      if(p.life>0){alive=true;}
+      ctx.save(); ctx.globalAlpha=Math.max(0,p.life);
+      ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    if(alive)requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ===== FOCUS TIMER =====
+const PHASES=[{label:'Focus session',mins:25},{label:'Short break ☕',mins:5},{label:'Long break 🌿',mins:15}];
+let timerPhase=0, timerSecs=25*60, timerRunning=false, timerInterval=null, pomosToday=0;
+function openTimer(){document.getElementById('timer-modal').classList.add('open');}
+function closeTimer(){document.getElementById('timer-modal').classList.remove('open');}
+function setPhase(idx,btn){
+  if(timerRunning)return;
+  timerPhase=idx;
+  timerSecs=PHASES[idx].mins*60;
+  document.querySelectorAll('.tph').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('timer-phase-lbl').textContent=PHASES[idx].label;
+  renderTimerDisplay();
+}
+function renderTimerDisplay(){
+  const m=Math.floor(timerSecs/60), s=timerSecs%60;
+  document.getElementById('timer-display').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function toggleTimer(){
+  if(timerRunning){
+    clearInterval(timerInterval); timerRunning=false;
+    document.getElementById('timer-start-btn').textContent='▶ Resume';
+    document.getElementById('timer-start-btn').classList.remove('running');
+  } else {
+    timerRunning=true;
+    document.getElementById('timer-start-btn').textContent='⏸ Pause';
+    document.getElementById('timer-start-btn').classList.add('running');
+    timerInterval=setInterval(()=>{
+      timerSecs--;
+      renderTimerDisplay();
+      if(timerSecs<=0){
+        clearInterval(timerInterval); timerRunning=false;
+        if(timerPhase===0){
+          pomosToday++;
+          logTimerSession(PHASES[0].mins);
+          document.getElementById('timer-pomo-count').textContent=`🍅 ${pomosToday} pomodoro${pomosToday!==1?'s':''} today`;
+          updateStreak();
+        }
+        document.getElementById('timer-start-btn').textContent='▶ Start';
+        document.getElementById('timer-start-btn').classList.remove('running');
+        timerSecs=PHASES[timerPhase].mins*60;
+        renderTimerDisplay();
+      }
+    },1000);
+  }
+}
+function resetTimer(){
+  clearInterval(timerInterval); timerRunning=false;
+  timerSecs=PHASES[timerPhase].mins*60;
+  renderTimerDisplay();
+  document.getElementById('timer-start-btn').textContent='▶ Start';
+  document.getElementById('timer-start-btn').classList.remove('running');
+}
+function logTimerSession(mins){
+  const todayStr=TODAY.toISOString().split('T')[0];
+  const log=lsJ('timer_log')||[];
+  log.unshift({date:todayStr,mins,label:PHASES[0].label});
+  if(log.length>10)log.pop();
+  lsJSet('timer_log',log);
+  renderTimerLog();
+}
+function renderTimerLog(){
+  const log=lsJ('timer_log')||[];
+  const el=document.getElementById('timer-log-list');
+  if(!log.length){el.innerHTML='<div style="font-size:12px;color:var(--muted);font-style:italic">No sessions yet</div>';return;}
+  el.innerHTML=log.slice(0,5).map(s=>`<div class="tlog-item">${s.label} — ${s.mins} min <span>${new Date(s.date+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</span></div>`).join('');
+}
+
+// ===== STREAK =====
+function updateStreak(){
+  const todayStr=TODAY.toISOString().split('T')[0];
+  const data=lsJ('study_streak')||{last:'',count:0};
+  const yesterday=new Date(TODAY); yesterday.setDate(yesterday.getDate()-1);
+  const yesterdayStr=yesterday.toISOString().split('T')[0];
+  if(data.last===todayStr){/* already counted today */}
+  else if(data.last===yesterdayStr){data.count++;data.last=todayStr;}
+  else{data.count=1;data.last=todayStr;}
+  lsJSet('study_streak',data);
+  document.getElementById('streak-n').textContent=data.count;
+}
+function loadStreak(){
+  const data=lsJ('study_streak')||{count:0};
+  document.getElementById('streak-n').textContent=data.count;
+}
+
+// ===== PROGRESS & CHARTS =====
+let chartAcc=null, chartLaw=null;
+function initCharts(){
+  const mkDonut=(id,color)=>{
+    const ctx=document.getElementById(id);
+    if(!ctx)return null;
+    return new Chart(ctx,{type:'doughnut',data:{datasets:[{data:[0,100],backgroundColor:[color,'#e2e8f0'],borderWidth:0,hoverOffset:0}]},options:{cutout:'72%',plugins:{legend:{display:false},tooltip:{enabled:false}},animation:{duration:600}}});
+  };
+  chartAcc=mkDonut('chart-acc','#2563eb');
+  chartLaw=mkDonut('chart-law','#7c3aed');
+}
+function updateProgress(){
+  const a=countItems(ACC_WEEKS), l=countItems(LAW_WEEKS);
+  const ap=a.total>0?Math.round(a.done/a.total*100):0;
+  const lp=l.total>0?Math.round(l.done/l.total*100):0;
+  document.getElementById('acc-bar').style.width=ap+'%';
+  document.getElementById('law-bar').style.width=lp+'%';
+  document.getElementById('acc-pct').textContent=ap+'%';
+  document.getElementById('law-pct').textContent=lp+'%';
+  document.getElementById('chart-acc-lbl').textContent=ap+'% complete';
+  document.getElementById('chart-law-lbl').textContent=lp+'% complete';
+  if(chartAcc){chartAcc.data.datasets[0].data=[ap,100-ap];chartAcc.update();}
+  if(chartLaw){chartLaw.data.datasets[0].data=[lp,100-lp];chartLaw.update();}
+  ACC_WEEKS.forEach(w=>updateRing(w,false));
+  LAW_WEEKS.forEach(w=>updateRing(w,true));
+}
+function updateRing(w,isLaw){
+  const items=allItems(w); if(!items.length)return;
+  let done=0; items.forEach((_,i)=>{if(ckLoad(w.id+'_'+i))done++;});
+  const pct=Math.round(done/items.length*100);
+  const el=document.getElementById('ring_'+w.id); if(!el)return;
+  const c=2*Math.PI*13;
+  const circle=el.querySelector('.ring-fill');
+  if(circle)circle.setAttribute('stroke-dashoffset',c*(1-pct/100));
+  const txt=el.querySelector('.pring-txt');
+  if(txt)txt.textContent=pct+'%';
+}
+
+// ===== RING HTML =====
+function ringHTML(wId,items,isLaw){
+  if(!items.length)return'';
+  let done=0; items.forEach((_,i)=>{if(ckLoad(wId+'_'+i))done++;});
+  const pct=Math.round(done/items.length*100);
+  const c=2*Math.PI*13,off=c*(1-pct/100);
+  const col=isLaw?'var(--law)':'var(--acc)';
+  return`<div class="pring" id="ring_${wId}"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="#e2e8f0" stroke-width="3"/><circle class="ring-fill" cx="17" cy="17" r="13" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" stroke-linecap="round"/></svg><div class="pring-txt">${pct}%</div></div>`;
+}
+
+// ===== RENDER WEEK =====
+function renderWeek(w,isLaw){
+  const theme=isLaw?'law-theme':'acc-theme';
+  const isBreak=!!w.isBreak;
+  const wLabel=w.week==='Final'?'Final':'Week '+w.week;
+  const isCW=w.week===CW;
+  const items=allItems(w);
+  const chkClass=isLaw?'law-chk':'acc-chk';
+  const sdClass=isLaw?'law':'acc';
+  const ckRows=items.map((item,i)=>{
+    const id=w.id+'_'+i; const ck=ckLoad(id);
+    return`<li class="${ck?'ckd':''}" id="li_${id}"><input type="checkbox" class="chk ${chkClass}" id="${id}" data-wid="${w.id}" data-total="${items.length}" data-id="${id}"${ck?' checked':''}><label for="${id}">${item}</label></li>`;
+  }).join('');
+  const clHtml=items.length?`<div class="cl-section"><div class="cl-lbl">Activities &amp; Readings</div><ul class="cl">${ckRows}</ul></div>`:'';
+  const ktHtml=w.keyTerms&&w.keyTerms.length?`<div class="kt-wrap"><div class="kt-lbl">Key Terms &amp; Concepts</div><div class="kt-chips">${w.keyTerms.map(t=>`<span class="kt-chip" title="Add to flashcard session">${t}</span>`).join('')}</div></div>`:'';
+  const abHtml=w.assessment?`<div class="ab"><h5>${w.assessment.label} · ${w.assessment.wt}</h5><p>📅 Due: ${w.assessment.due}</p><p style="margin-top:4px">${w.assessment.note}</p></div>`:'';
+  const bodyContent=isBreak
+    ?`<p style="font-size:13px;color:var(--muted);font-style:italic;margin-bottom:12px">${w.summary}</p>${abHtml}`
+    :`<div class="ts ${sdClass}"><h4>Topic Summary</h4><p>${w.summary}</p></div>${ktHtml}${clHtml}${abHtml}<a href="${w.sdUrl}" target="_blank" class="sd-link ${sdClass}">🔗 Open in StudyDesk</a>`;
+  const flags=[];
+  if(isCW)flags.push(`<span class="tag tag-now">▶ NOW</span>`);
+  if(w.assessment)flags.push(`<span class="tag ${isLaw?'tag-assess-law':'tag-assess-acc'}">📋 Assessment</span>`);
+  if(isBreak&&!w.assessment)flags.push(`<span class="tag tag-break">🌿 Break</span>`);
+  return`<div class="wc ${theme}${isCW?' cw':''}${isCW?' open':''}" id="card_${w.id}">
+    <div class="wc-hdr" onclick="toggleWk('card_${w.id}')">
+      <div class="wc-num">${wLabel}</div>
+      <div class="wc-meta"><div class="wc-topic">${w.topic}</div><div class="wc-dates">📅 ${w.dates}</div></div>
+      <div class="wc-right">${flags.join('')}${ringHTML(w.id,items,isLaw)}<div class="chevron">▾</div></div>
+    </div>
+    <div class="wc-body">${bodyContent}</div>
+  </div>`;
+}
+
+// ===== DEADLINES =====
+function renderDeadlines(){
+  const el=document.getElementById('dl-grid');
+  const sorted=[...ASSESSMENTS].sort((a,b)=>new Date(a.due)-new Date(b.due));
+  el.innerHTML=sorted.map(a=>{
+    const d=daysUntil(a.due);
+    const urg=d<0?'done':d<=7?'urg':d<=21?'soon':'later';
+    const countNum=d<0?'✓':d===0?'!':d;
+    const unit=d<0?'done':d===0?'TODAY':'days';
+    return`<div class="dl-card ${urg} ${a.cls}"><div class="dl-dot"></div><div class="dl-info"><div class="dl-stag">${a.subj}</div><div class="dl-title">${a.label}</div><div class="dl-due">${fmtDate(a.due)}</div></div><div class="dl-right"><span class="dl-wt">${a.wt}</span><div class="dl-countdown"><div class="dl-count">${countNum}</div><div class="dl-unit">${unit}</div></div></div></div>`;
+  }).join('');
+}
+
+// ===== TABLE =====
+function renderTable(){
+  const el=document.getElementById('atbl-body');
+  const sorted=[...ASSESSMENTS].sort((a,b)=>new Date(a.due)-new Date(b.due));
+  el.innerHTML=sorted.map(a=>{
+    const d=daysUntil(a.due);
+    const badge=d<0?'✅ Done':d===0?'🔴 TODAY':d<=7?`🔴 ${d}d`:d<=21?`🟠 ${d}d`:`🔵 ${d}d`;
+    const col=a.cls==='acc'?'var(--acc)':'var(--law)';
+    return`<tr><td style="font-weight:700;color:${col}">${a.subj}</td><td>${a.label}</td><td style="white-space:nowrap;font-size:12px">${fmtDate(a.due)}</td><td style="font-weight:800">${a.wt}</td><td style="font-weight:700">${badge}</td></tr>`;
+  }).join('');
+}
+
+// ===== CURRENT WEEK =====
+function renderCurrentWeek(){
+  const el=document.getElementById('cw-area');
+  if(CW===0){el.innerHTML=`<div class="cw-box"><p style="font-size:14px">📅 Semester begins <strong>1 June 2026</strong> — you're ahead of schedule!</p></div>`;return;}
+  if(CW==='done'){el.innerHTML=`<div class="cw-box"><p style="font-size:14px">🎉 Semester complete! Great work.</p></div>`;return;}
+  const aw=ACC_WEEKS.find(w=>w.week===CW);
+  const lw=LAW_WEEKS.find(w=>w.week===CW);
+  let html=`<div class="cw-box">`;
+  if(aw)html+=`<div class="cw-row acc-r"><div><div class="cw-subj">ACC2201</div><div class="cw-topic">${aw.topic}</div><div class="cw-detail">${aw.dates}${aw.readings[0]?' · '+aw.readings[0]:''}</div></div></div>`;
+  if(lw)html+=`<div class="cw-row law-r" style="margin-top:${aw?'10px':'0'}"><div><div class="cw-subj">LAW2500</div><div class="cw-topic">${lw.topic}</div><div class="cw-detail">${lw.dates}${lw.readings[0]?' · '+lw.readings[0]:''}</div></div></div>`;
+  html+=`</div>`;
+  el.innerHTML=html;
+}
+
+// ===== TABS =====
+function switchTab(name){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active','tlaw','tsched','tflash','tgrades'));
+  document.getElementById('pane-'+name).classList.add('active');
+  const idx=['dash','acc','law','sched','flash','grades'].indexOf(name);
+  if(idx>=0){
+    const tabs=document.querySelectorAll('.tab');
+    tabs[idx].classList.add('active');
+    if(name==='law')tabs[idx].classList.add('tlaw');
+    if(name==='sched')tabs[idx].classList.add('tsched');
+    if(name==='flash')tabs[idx].classList.add('tflash');
+    if(name==='grades')tabs[idx].classList.add('tgrades');
+  }
+  if(name==='flash'){buildFcQueue();renderFc();}
+}
+function toggleWk(id){document.getElementById(id).classList.toggle('open');}
+
+// ===== CHECKBOX EVENTS =====
+document.addEventListener('change',e=>{
+  if(!e.target.classList.contains('chk'))return;
+  const id=e.target.dataset.id;
+  ckSave(id,e.target.checked);
+  const li=document.getElementById('li_'+id);
+  if(li)li.classList.toggle('ckd',e.target.checked);
+  updateProgress();
+  updateStreak();
+  // Confetti on week complete
+  if(e.target.checked){
+    const wid=e.target.dataset.wid;
+    const total=parseInt(e.target.dataset.total||0);
+    if(total>0){
+      let done=0;
+      for(let i=0;i<total;i++){if(ckLoad(wid+'_'+i))done++;}
+      if(done===total){
+        const rect=e.target.getBoundingClientRect();
+        confetti(rect.x,rect.y);
+      }
+    }
+  }
+});
+
+// Close modal on background click
+document.getElementById('timer-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeTimer();});
+
+// ===== INIT =====
+document.getElementById('hdr-sub').textContent='Term 2 2026 · '+TODAY.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+loadStreak();
+renderDeadlines();
+renderTable();
+renderCurrentWeek();
+document.getElementById('acc-weeks').innerHTML=ACC_WEEKS.map(w=>renderWeek(w,false)).join('');
+document.getElementById('law-weeks').innerHTML=LAW_WEEKS.map(w=>renderWeek(w,true)).join('');
+renderGradeRows(ACC_ASSESS,'grade-rows-acc','acc');
+renderGradeRows(LAW_ASSESS,'grade-rows-law','law');
+updateGpa();
+renderTimerLog();
+buildFcQueue();
+// Charts init after DOM ready
+setTimeout(()=>{initCharts();updateProgress();},100);
+// Live countdown refresh every 60s
+setInterval(renderDeadlines,60000);
+</script>
+</body>
+</html>
